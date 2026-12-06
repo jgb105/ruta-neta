@@ -2,12 +2,27 @@
    Datos: Supabase (si config.js tiene URL y clave) o el propio teléfono (modo local). */
 'use strict';
 (() => {
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const CFG = window.RUTA_CONFIG || {};
   const CLOUD = !!(CFG.supabaseUrl && CFG.supabaseKey && window.supabase);
-  const sb = CLOUD ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'rutaneta-auth' }
-  }) : null;
+  // Sin usuario ni contraseña: el acceso es una llave secreta que viene en el enlace (?k=...)
+  // y queda guardada en el teléfono. La base de datos sólo responde si la llave es correcta.
+  const OWNER = '00000000-0000-0000-0000-000000000001';
+  const LLAVE_KEY = 'rutaneta.llave';
+  function leerLlave() {
+    let k = null;
+    try { k = new URL(location.href).searchParams.get('k'); } catch { }
+    if (!k) { const m = location.hash.match(/k=([\w-]{16,})/); if (m) k = m[1]; }
+    try { if (k) localStorage.setItem(LLAVE_KEY, k); else k = localStorage.getItem(LLAVE_KEY); } catch { }
+    return k && /^[\w-]{16,}$/.test(k) ? k : null;
+  }
+  let LLAVE = leerLlave();
+  const crearCliente = () => window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { 'x-ruta-llave': LLAVE || '' } }
+  });
+  let sb = CLOUD ? crearCliente() : null;
+  const enlaceAcceso = () => location.origin + location.pathname + '?k=' + LLAVE;
   const DEMO = location.hash.includes('demo');
 
   // ───────── Valores por defecto (editables en Ajustes) ─────────
@@ -149,7 +164,7 @@
     } catch (e) {
       setSync('pending');
       const msg = e && e.message || String(e);
-      if (navigator.onLine && msg !== lastErrMsg && !/fetch|network|load failed/i.test(msg)) { toast('No se pudo guardar en la nube: ' + msg); }
+      if (navigator.onLine && msg !== lastErrMsg && !/fetch|network|load failed/i.test(msg)) { toast(/row-level security/i.test(msg) ? 'Enlace de acceso inválido: abre la app con tu enlace.' : 'No se pudo guardar en la nube: ' + msg); }
       lastErrMsg = msg;
     } finally { flushing = false; }
   }
@@ -588,9 +603,9 @@
 
       <div class="section-title"><h2>Cuenta y datos</h2></div>
       <div class="list glass">
-        ${CLOUD ? `<div class="row with-icon"><span class="r-ico" style="background:var(--blue)">${ico('cloud')}</span><div class="r-main"><div class="r-title">${esc(S.user?.email || '')}</div><div class="r-sub">${outbox.length ? outbox.length + ' cambio(s) por subir' : 'Todo sincronizado con Supabase'}</div></div></div>
+        ${CLOUD ? `<div class="row with-icon"><span class="r-ico" style="background:var(--blue)">${ico('cloud')}</span><div class="r-main"><div class="r-title">Sin contraseña (acceso por enlace)</div><div class="r-sub">${outbox.length ? outbox.length + ' cambio(s) por subir' : 'Todo sincronizado con Supabase'}</div></div></div>
           <div class="row clickable with-icon" data-action="sync" role="button"><span class="r-ico" style="background:var(--green)">${ico('refresh')}</span><div class="r-main"><div class="r-title">Sincronizar ahora</div></div></div>
-          <div class="row clickable with-icon" data-action="logout" role="button"><span class="r-ico" style="background:var(--red)">${ico('logout')}</span><div class="r-main"><div class="r-title">Cerrar sesión</div></div></div>`
+          <div class="row clickable with-icon" data-action="copiar-enlace" role="button"><span class="r-ico" style="background:var(--purple)">${ico('route')}</span><div class="r-main"><div class="r-title">Copiar enlace de acceso</div><div class="r-sub">Para abrir la app en otro equipo. No lo compartas.</div></div></div>`
         : `<div class="row with-icon"><span class="r-ico" style="background:var(--orange)">${ico('phone')}</span><div class="r-main"><div class="r-title">Modo local</div><div class="r-sub">Datos sólo en este teléfono. Configura Supabase en config.js.</div></div></div>`}
         <div class="row clickable with-icon" data-action="csv" role="button"><span class="r-ico" style="background:var(--indigo)">${ico('download')}</span><div class="r-main"><div class="r-title">Exportar jornadas (CSV)</div></div></div>
       </div>
@@ -598,15 +613,13 @@
     </div>`;
   };
 
-  views.login = () => `<div class="view auth">
+  views.llave = () => `<div class="view auth">
     <img class="logo-big" src="icon-192.png" alt="">
-    <h1>Ruta Neta</h1><p class="sub">Lo que de verdad te queda de cada viaje</p>
+    <h1>Ruta Neta</h1><p class="sub">Abre la app desde tu enlace de acceso.<br>Si lo tienes copiado, pégalo aquí una sola vez.</p>
     <div class="list glass">
-      <div class="row"><input class="in txt" id="email" type="email" autocomplete="username" inputmode="email" placeholder="Correo" autocapitalize="off"></div>
-      <div class="row"><input class="in txt" id="pass" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 6)"></div>
+      <div class="row"><input class="in txt" id="llave-in" placeholder="Pega el enlace de acceso" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
     </div>
-    <button class="btn-glass btn-tinted btn-block" data-action="login">Entrar</button>
-    <div style="text-align:center;margin-top:10px"><button class="btn-plain" data-action="signup">Crear cuenta</button></div>
+    <button class="btn-glass btn-tinted btn-block" data-action="guardar-llave">Entrar</button>
     <div class="err" id="auth-err"></div>
   </div>`;
 
@@ -614,11 +627,11 @@
   const main = $('#main'), tabbar = $('#tabbar');
   function render(still) {
     applyTheme();
-    const v = (CLOUD && !S.user && !DEMO) ? 'login' : S.tab;
+    const v = (CLOUD && !S.user && !DEMO) ? 'llave' : S.tab;
     const top = main.scrollTop;
     main.innerHTML = views[v]();
     if (still) { const vw = $('.view', main); vw && vw.classList.add('still'); main.scrollTop = top; } else main.scrollTop = 0;
-    tabbar.hidden = v === 'login';
+    tabbar.hidden = v === 'llave';
     $$('.tab', tabbar).forEach(t => { const on = t.dataset.tab === S.tab; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
     moveIndicator();
     $$('[data-stage]').forEach(setupStage);
@@ -790,20 +803,14 @@
     'del-tarifa'(el) { const t = aj().tarifas.splice(+el.dataset.i, 1)[0]; saveAjustes(false); render(true); toast(`${t.comuna} quitada`, () => { aj().tarifas.splice(+el.dataset.i, 0, t); saveAjustes(false); render(true); }); },
     csv: exportCSV,
     sync() { flush().then(() => { render(true); toast(outbox.length ? 'Aún sin conexión' : 'Sincronizado'); }); },
-    async logout() { await sb.auth.signOut(); S.user = null; S.jornadas = []; S.cargas = []; S.actualId = null; render(); },
-    login() { auth(false); },
-    signup() { auth(true); }
+    'copiar-enlace'() { navigator.clipboard?.writeText(enlaceAcceso()).then(() => toast('Enlace copiado'), () => toast(enlaceAcceso())); },
+    'guardar-llave'() {
+      const v = ($('#llave-in').value || '').trim(), m = v.match(/[?&#]k=([\w-]{16,})/) || v.match(/^([\w-]{16,})$/);
+      if (!m) { $('#auth-err').textContent = 'Ese enlace no parece válido.'; return; }
+      try { localStorage.setItem(LLAVE_KEY, m[1]); } catch { }
+      location.replace(location.pathname + '?k=' + m[1]);
+    }
   };
-  async function auth(signup) {
-    const email = $('#email').value.trim(), password = $('#pass').value, err = $('#auth-err');
-    if (!email || password.length < 6) { err.textContent = 'Ingresa tu correo y una contraseña de al menos 6 caracteres.'; return; }
-    err.textContent = signup ? 'Creando cuenta…' : 'Entrando…';
-    const r = signup ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
-    if (r.error) { err.textContent = traducirError(r.error.message); return; }
-    if (signup && !r.data.session) { err.textContent = 'Cuenta creada. Revisa tu correo para confirmarla y luego entra.'; return; }
-    err.textContent = '';
-  }
-  const traducirError = m => /invalid login/i.test(m) ? 'Correo o contraseña incorrectos.' : /already registered/i.test(m) ? 'Ese correo ya tiene cuenta: usa Entrar.' : /not confirmed/i.test(m) ? 'Confirma tu correo (revisa la bandeja) y vuelve a entrar.' : /signups not allowed/i.test(m) ? 'El registro está cerrado en este proyecto.' : m;
 
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tab]');
@@ -812,7 +819,7 @@
     if (a && actions[a.dataset.action]) actions[a.dataset.action](a, e);
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.matches('#pass')) actions.login();
+    if (e.key === 'Enter' && e.target.matches('#llave-in')) actions['guardar-llave']();
     else if (e.key === 'Enter' && e.target.matches('input.in')) e.target.blur();
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row.clickable')) { e.preventDefault(); e.target.click(); }
     if (e.key === 'Escape') $('.scrim [data-x]')?.click();
@@ -873,15 +880,9 @@
   async function init() {
     if (DEMO) { seedDemo(); applyTheme(); render(); return; }
     if (!CLOUD) { loadCache(); applyTheme(); S.sync = 'local'; render(); return; }
-    const { data } = await sb.auth.getSession();
-    S.user = data.session?.user || null;
+    S.user = LLAVE ? { id: OWNER } : null;
     applyTheme();
     if (S.user) await loadCloud(); else render();
-    sb.auth.onAuthStateChange((ev, session) => {
-      const u = session?.user || null;
-      if (ev === 'SIGNED_IN' && u && (!S.user || S.user.id !== u.id)) { S.user = u; loadCloud().then(applyTheme); }
-      if (ev === 'SIGNED_OUT') { S.user = null; render(); }
-    });
   }
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !DEMO) navigator.serviceWorker.register('sw.js').catch(() => { });
   init();

@@ -1,5 +1,5 @@
 /* Service worker: abre la app sin conexión. Sube VERSION cada vez que publiques cambios. */
-const VERSION = 'ruta-neta-v1';
+const VERSION = 'ruta-neta-v2';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './config.js', LIB,
   './manifest.webmanifest', './auto.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];

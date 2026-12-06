@@ -3,7 +3,6 @@
   "short_name": "Ruta Neta",
   "description": "Costos y ganancias reales de tus viajes de reparto",
   "lang": "es-CL",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
