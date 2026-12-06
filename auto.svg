@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 250">
+  <!-- SUV compacto negro, ilustración genérica (se reemplaza por tu foto desde la app) -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b616d"/>
+      <stop offset=".18" stop-color="#22252b"/>
+      <stop offset=".55" stop-color="#0b0c0f"/>
+      <stop offset=".78" stop-color="#1c1e23"/>
+      <stop offset="1" stop-color="#08090b"/>
+    </linearGradient>
+    <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b3a55"/>
+      <stop offset=".45" stop-color="#0d1320"/>
+      <stop offset="1" stop-color="#1f2b40"/>
+    </linearGradient>
+    <linearGradient id="refl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#cfe0ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="rim" cx=".45" cy=".4" r=".7">
+      <stop offset="0" stop-color="#e9edf3"/>
+      <stop offset=".55" stop-color="#8d95a3"/>
+      <stop offset="1" stop-color="#3a3f48"/>
+    </radialGradient>
+    <radialGradient id="tire" cx=".5" cy=".5" r=".5">
+      <stop offset=".62" stop-color="#151515"/>
+      <stop offset=".9" stop-color="#2a2a2c"/>
+      <stop offset="1" stop-color="#0c0c0c"/>
+    </radialGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#bfe3ff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- carrocería -->
+  <path d="M46 186 C40 170 40 150 46 132 C50 118 58 106 74 98 L120 74 C130 69 140 67 152 66 L338 62 C356 62 370 66 382 74 L432 106 C470 110 512 116 546 126 C566 132 578 144 582 160 L584 184 C584 192 578 198 570 198 L520 200 A66 66 0 0 0 392 200 L214 200 A66 66 0 0 0 86 200 L60 199 C52 198 48 194 46 186 Z" fill="url(#body)"/>
+  <!-- techo flotante / barras -->
+  <path d="M128 70 L336 60" stroke="#9aa3b2" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <!-- ventanas -->
+  <path d="M96 104 L132 82 C140 78 148 76 158 76 L246 75 L246 120 L100 122 C92 122 90 110 96 104 Z" fill="url(#glassG)"/>
+  <path d="M256 75 L334 74 C346 74 356 77 366 84 L412 114 L256 120 Z" fill="url(#glassG)"/>
+  <path d="M104 104 L248 80 L248 92 L106 116 Z" fill="url(#refl)" opacity=".5"/>
+  <path d="M262 86 L360 80 L378 92 L262 100 Z" fill="url(#refl)" opacity=".45"/>
+  <!-- pilares -->
+  <rect x="246" y="74" width="10" height="47" fill="#050506"/>
+  <path d="M80 120 L100 102" stroke="#050506" stroke-width="10" stroke-linecap="round"/>
+  <!-- línea de cintura (reflejo) -->
+  <path d="M70 132 C200 126 360 124 548 138" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" fill="none"/>
+  <path d="M90 168 C220 164 380 164 560 170" stroke="#fff" stroke-opacity=".10" stroke-width="6" fill="none"/>
+  <!-- manillas -->
+  <rect x="196" y="134" width="26" height="5" rx="2.5" fill="#3a3f48"/>
+  <rect x="316" y="134" width="26" height="5" rx="2.5" fill="#3a3f48"/>
+  <!-- espejo -->
+  <path d="M396 108 L420 106 C426 106 428 112 424 116 L402 120 Z" fill="#111317"/>
+  <!-- foco delantero -->
+  <path d="M540 130 L576 144 C574 150 566 152 558 150 L534 140 Z" fill="url(#light)"/>
+  <path d="M548 168 L580 170" stroke="#9aa3b2" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <!-- foco trasero -->
+  <path d="M46 128 L62 126 L60 146 L44 148 Z" fill="#e5372c"/>
+  <path d="M46 128 L62 126" stroke="#ff8a80" stroke-width="2"/>
+  <!-- molduras inferiores -->
+  <path d="M214 200 L392 200 L388 192 L218 192 Z" fill="#050506" opacity=".8"/>
+  <!-- ruedas -->
+  <g>
+    <circle cx="150" cy="200" r="50" fill="url(#tire)"/>
+    <circle cx="150" cy="200" r="33" fill="url(#rim)"/>
+    <g stroke="#2b2f36" stroke-width="5" stroke-linecap="round">
+      <path d="M150 172 L150 228"/><path d="M122 200 L178 200"/><path d="M130 180 L170 220"/><path d="M170 180 L130 220"/>
+    </g>
+    <circle cx="150" cy="200" r="9" fill="#1b1e23" stroke="#9aa3b2" stroke-width="2"/>
+  </g>
+  <g>
+    <circle cx="456" cy="200" r="50" fill="url(#tire)"/>
+    <circle cx="456" cy="200" r="33" fill="url(#rim)"/>
+    <g stroke="#2b2f36" stroke-width="5" stroke-linecap="round">
+      <path d="M456 172 L456 228"/><path d="M428 200 L484 200"/><path d="M436 180 L476 220"/><path d="M476 180 L436 220"/>
+    </g>
+    <circle cx="456" cy="200" r="9" fill="#1b1e23" stroke="#9aa3b2" stroke-width="2"/>
+  </g>
+</svg>

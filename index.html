@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-CL" data-theme="light">
+<head>
+<meta charset="utf-8">
+<!-- Sin zoom: escala fija + inputs de 16px o más (Safari no acerca la vista al escribir) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ruta Neta</title>
+<meta name="description" content="Costos y ganancias reales de tus viajes de reparto">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ruta Neta">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#eef2fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07070d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2" result="soft"/>
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="wallpaper" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+</div>
+
+<main id="main" class="content" tabindex="-1"></main>
+
+<nav class="tabbar-wrap" id="tabbar" aria-label="Navegación" hidden>
+  <div class="tabbar glass glass-lens" role="tablist">
+    <span class="tab-indicator" aria-hidden="true"></span>
+    <button class="tab" data-tab="jornada" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.3"/></svg><span>Jornada</span></button>
+    <button class="tab" data-tab="historial" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button>
+    <button class="tab" data-tab="auto" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M3 17v-4.5l2.3-5A2 2 0 0 1 7.1 6.3h9.8a2 2 0 0 1 1.8 1.2l2.3 5V17"/><path d="M3 12.5h18"/><path d="M5.5 17h13"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg><span>Auto</span></button>
+    <button class="tab" data-tab="ajustes" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Ajustes</span></button>
+  </div>
+</nav>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
